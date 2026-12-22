@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignalBrief • Customer health</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#090f19;--panel:#101a28;--edge:#243142;--dim:#a0b0c7;--mint:#4ee3bb;--amber:#ffc679}
+body{margin:0;background:var(--bg);color:#f2f6ff;font:14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#0c1420;border-bottom:1px solid var(--edge)}
+main,header>div{width:min(1210px,93%);margin:auto}
+.flex,.tools,.brand,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.flex{justify-content:space-between}
+header .flex{min-height:70px}
+.brand{font-size:21px;letter-spacing:-.7px;font-weight:700;gap:9px}
+.brand svg{width:32px;height:36px;color:var(--mint)}
+.brand span{font-size:13px;color:var(--dim);letter-spacing:0;font-weight:500;border-left:1px solid var(--edge);padding-left:20px;margin-left:12px}
+small,.muted,footer,label{color:var(--dim);font-size:13px}
+small{font-size:12px}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+.pill{background:#13302f;color:var(--mint);padding:5px 10px;border-radius:6px;font-size:12px;font-weight:600}
+.warn{color:var(--amber);background:#33291f}
+h1,h2,p{margin:0}h1{font-size:32px;letter-spacing:-1.1px;line-height:1.3}h2{font-size:17px;letter-spacing:-.35px}
+.intro{margin:30px 0 23px}.intro p{margin-top:4px}
+button,select{background:#152131;border:1px solid #324257;border-radius:8px;font:inherit;color:inherit;padding:10px 13px;cursor:pointer;font-weight:550}
+button:hover,select:hover{border-color:var(--mint)}button:focus-visible,select:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+button.primary{background:var(--mint);color:#08231c;border-color:transparent}
+.primary:hover{background:#85fbd6}
+button svg{vertical-align:-3px;margin-right:6px}
+.filters{margin-bottom:20px}.filters label{display:flex;align-items:center;gap:8px}
+select{color:#f4f8ff;font-size:14px}
+.grid,.split{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr))}
+article,section{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:21px;min-width:0}
+article .flex{gap:4px}article .muted{font-size:14px;font-weight:550}article strong{font-size:33px;letter-spacing:-1px}
+.value{margin:10px 0 4px}.spark{width:38%;height:39px}
+.dot{display:inline-block;background:var(--series);width:8px;height:8px;border-radius:50%;margin-right:7px}
+.up{color:var(--mint)}.down{color:var(--amber)}
+.split{grid-template-columns:minmax(0,1.85fr) minmax(310px,1fr);margin:16px 0}
+.legend{gap:10px;margin:18px 0 8px}
+.legend button{font-size:12px;background:transparent;border:1px solid var(--edge);padding:5px 9px;border-radius:6px;color:#dbe5f4}
+.legend button[aria-pressed=false]{text-decoration:line-through;opacity:.6}
+.legend button:hover{border-color:var(--dim)}
+#plot{position:relative;height:235px}#plot svg{width:100%;height:100%;overflow:visible}
+#tip{position:absolute;pointer-events:none;top:10px;background:#070c14;border:1px solid #3c5169;padding:10px 14px;border-radius:8px;font-size:12px;box-shadow:0 8px 22px #0005}
+.task{margin-top:16px;border-top:1px solid var(--edge);padding-top:16px}
+.task p{color:#c0cde0;font-size:13px;margin:5px 0 10px}
+.track{height:5px;border-radius:6px;background:#29384b;overflow:hidden;margin-bottom:5px}
+.track div{height:100%;background:var(--series)}
+table{border-collapse:collapse;width:100%;font-size:13px;text-align:right;margin-top:14px}
+td,th{border-top:1px solid var(--edge);padding:11px 6px}
+th{color:var(--dim);font-weight:500}
+td:first-child,th:first-child{text-align:left}
+tbody tr:last-child{background:#162534;font-weight:600}
+footer{padding:20px 0 32px;font-size:12px}
+.print{display:none}
+@media(max-width:970px){.grid{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}.intro{gap:17px}}
+@media(max-width:620px){
+header .flex{min-height:58px}.brand{font-size:18px}.brand span,header a,.filters .muted{display:none}
+h1{font-size:27px}.grid,.split{gap:9px}.intro{margin:20px 0 14px}article,section{padding:13px}
+.filters label{display:grid;gap:4px}.tools{gap:8px}select,button{padding:9px;font-size:13px}
+article .muted,small{font-size:11px}article strong{font-size:24px}.spark{width:32%}.value{margin:4px 0}
+article .flex{align-items:flex-start}.value.flex{align-items:center}
+article .pill{display:none}table{font-size:11px}td,th{padding:10px 3px}.legend{gap:5px}.legend button{font-size:11px;padding:5px 6px}
+#plot{height:205px}.split{margin:9px 0}.pill{font-size:11px}h2{font-size:16px}}
+@media print{
+:root{color-scheme:light;--panel:white;--bg:white;--edge:#ced6de;--dim:#38475b;--mint:#006852;--amber:#904100}
+body,header,.task p,.legend button,.pill,tbody tr:last-child{background:white;color:#122236}
+main,header>div{width:100%}header .flex{min-height:48px}.tools,.filters,.spark,.legend,#tip,#chart,.screen{display:none!important}
+.print{display:block}.intro{margin:15px 0}.grid{grid-template-columns:repeat(4,1fr);gap:6px}.split{grid-template-columns:1fr;margin:12px 0}
+article,section{padding:10px;break-inside:avoid}article strong{font-size:24px}article .pill{display:none}
+.task{padding-top:8px;margin-top:8px}.track{display:none}td,th{padding:5px}.value{margin:0}
+footer{padding:10px 0}.task p{margin:2px 0}.dot{display:none}article .muted{font-size:12px}}
+</style>
+<header><div class="flex">
+<div class="brand"><svg viewBox="0 0 36 38" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M18 2 33 8v10Q32 29 18 36 4 29 3 18V8Z"/><path d="M3 19h8l4-8 5 15 4-9 3 2h6"/></svg>SignalBrief<span>Customer success</span></div>
+<div class="tools"><span class="pill">Simulated data</span><a href="https://github.com/anhads3ngh/SignalBrief">GitHub ↗</a></div>
+</div></header>
+<main>
+<div class="intro flex"><div><h1>Customer health</h1><p class="muted" id="subtitle"></p></div>
+<div class="tools"><button id="csv"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" fill="none"><path d="M8 1v9m-4-4 4 4 4-4M2 10v4h12v-4"/></svg>Export CSV</button><button class="primary" id="pdf">Print / Save PDF</button></div></div>
+<div class="filters flex"><div class="tools"><label>Customer<select id="account"></select></label><label>Coverage goal<select id="goal"><option value="95">95%</option><option value="98">98%</option><option value="100">100%</option></select></label></div><span id="summary" aria-live="polite" class="muted"></span></div>
+<div class="grid" id="cards"></div>
+<div class="split"><section id="chart"><div class="flex"><h2>Coverage trend</h2><small id="range"></small></div>
+<div class="legend" id="legend"></div><div id="plot"></div><small>Toggle a series or select a week to inspect its values.</small></section>
+<section><div class="flex"><h2>Recommended actions</h2><span id="badge" class="pill"></span></div><div id="actions"></div></section></div>
+<section><div class="flex"><h2>Weekly breakdown</h2><small class="screen">Last 4 weeks</small></div>
+<table><thead><tr><th>Week ending</th><th>EDR</th><th>MFA</th><th>SIEM</th><th>Cases</th></tr></thead><tbody id="rows"></tbody></table></section>
+<footer>Simulated data only. EDR and SIEM measure the share of devices and log sources reporting within 24 hours. MFA measures identity enrolment. Changes are measured from the first week in percentage points (pp) or case counts. Coverage alone cannot establish whether an incident occurred.</footer>
+</main>
+<script>
+const data={"Cedar Transit": [{"date": "2026-11-06", "counts": [[435, 500], [356, 400], [16, 20]], "cases": 13, "pct": [87.0, 89.0, 80.0]}, {"date": "2026-11-13", "counts": [[448, 500], [362, 400], [17, 20]], "cases": 12, "pct": [89.6, 90.5, 85.0]}, {"date": "2026-11-20", "counts": [[461, 500], [368, 400], [19, 20]], "cases": 8, "pct": [92.2, 92.0, 95.0]}, {"date": "2026-11-27", "counts": [[480, 500], [376, 400], [18, 20]], "cases": 6, "pct": [96.0, 94.0, 90.0]}], "Prairie Textiles": [{"date": "2026-11-06", "counts": [[230, 250], [182, 200], [9, 10]], "cases": 8, "pct": [92.0, 91.0, 90.0]}, {"date": "2026-11-13", "counts": [[235, 250], [190, 200], [10, 10]], "cases": 7, "pct": [94.0, 95.0, 100.0]}, {"date": "2026-11-20", "counts": [[242, 250], [196, 200], [10, 10]], "cases": 5, "pct": [96.8, 98.0, 100.0]}, {"date": "2026-11-27", "counts": [[249, 250], [200, 200], [10, 10]], "cases": 2, "pct": [99.6, 100.0, 100.0]}], "Summit Foods": [{"date": "2026-11-06", "counts": [[790, 800], [594, 600], [25, 25]], "cases": 3, "pct": [98.75, 99.0, 100.0]}, {"date": "2026-11-13", "counts": [[780, 800], [594, 600], [24, 25]], "cases": 4, "pct": [97.5, 99.0, 96.0]}, {"date": "2026-11-20", "counts": [[750, 800], [588, 600], [24, 25]], "cases": 9, "pct": [93.75, 98.0, 96.0]}, {"date": "2026-11-27", "counts": [[704, 800], [582, 600], [24, 25]], "cases": 14, "pct": [88.0, 97.0, 96.0]}]}
+const $=id=>document.getElementById(id)
+const colors=['#4ee3bb','#91a2ff','#ffba65','#60caff']
+const names=['EDR reporting','MFA enrolment','SIEM feeds','Open cases']
+const owners=['Endpoint team','Identity team','Logging team']
+const tasks=['Reconcile silent devices with active inventory and confirm check-ins.','Follow up with account owners on outstanding MFA enrolments.','Check whether missing sources were retired before restoring event delivery.']
+const enabled=[true,true,true]
+const date=(s,year=false)=>new Date(s+'T00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:year?'numeric':undefined,timeZone:'UTC'})
+const pct=x=>Number(x.toFixed(1))+'%'
+const dot=i=>`<i class="dot" style="--series:${colors[i]}"></i>`
+const historyForAccount=()=>data[$('account').value].slice(-4)
+Object.keys(data).forEach(k=>$('account').add(new Option(k,k)))
+function spark(values,i){
+ const low=Math.min(...values), high=Math.max(...values)
+ const pts=values.map((v,j)=>[3+j*92/(values.length-1),high===low?20:34-28*(v-low)/(high-low)])
+ return `<svg class="spark" viewBox="0 0 100 40" aria-hidden="true"><defs><linearGradient id="fill${i}" x2="0" y2="1"><stop stop-color="${colors[i]}" stop-opacity=".25"/><stop offset="1" stop-color="${colors[i]}" stop-opacity="0"/></linearGradient></defs><path fill="url(#fill${i})" d="M${pts.join(' L')} V40 H3 Z"/><polyline points="${pts.join(' ')}" fill="none" stroke="${colors[i]}" stroke-width="2.3" stroke-linejoin="round"/><circle cx="95" cy="${pts.at(-1)[1]}" r="3" fill="${colors[i]}"/></svg>`
+}
+function render(){
+ const weeks=historyForAccount(), last=weeks.at(-1), goal=+$('goal').value
+ const gaps=last.counts.map(([k,n])=>Math.max(0,Math.ceil(n*goal/100)-k))
+ const queue=[0,1,2].filter(i=>gaps[i]).sort((a,b)=>last.pct[a]-last.pct[b])
+ $('subtitle').textContent=$('account').value+'  ·  Week ending '+date(last.date,true)+'  ·  '+goal+'% goal'
+ $('summary').textContent=(3-queue.length)+' of 3 coverage goals met'
+ $('cards').innerHTML=names.map((name,i)=>{
+  const values=weeks.map(w=>i===3?w.cases:w.pct[i]),v=values.at(-1),d=Number((v-values[0]).toFixed(1))
+  const good=i===3?d<=0:d>=0
+  return `<article><div class="flex"><span class="muted">${dot(i)}${name}</span>${i===3?'':gaps[i]?'<span class="pill warn">Below goal</span>':'<span class="pill">On target</span>'}</div>
+  <div class="value flex"><strong>${i===3?v:pct(v)}</strong>${spark(values,i)}</div>
+  <small class="${good?'up':'down'}">${d>0?'↑ ':d<0?'↓ ':''}${Math.abs(d)} ${i===3?'cases':'pp'}</small><small> · ${i===3?'since start':last.counts[i].join(' / ')}</small></article>`
+ }).join('')
+ $('badge').textContent=queue.length?queue.length+' open':'On target'
+ $('badge').className='pill'+(queue.length?' warn':'')
+ $('actions').innerHTML=queue.map(i=>{
+  const [k,n]=last.counts[i]
+  return `<div class="task"><div class="flex"><b>${dot(i)}${owners[i]}</b><small class="down">+${gaps[i]} needed</small></div>
+  <p>${tasks[i]}</p><div class="track"><div style="--series:${colors[i]};width:${last.pct[i]}%"></div></div>
+  <small>${k} of ${n} · Target ${k+gaps[i]} by next review</small></div>`
+ }).join('')||'<div class="task"><b class="up">All coverage goals met</b><p>Confirm inventory totals and check for new gaps at the next weekly review.</p></div>'
+ $('range').textContent=date(weeks[0].date)+' – '+date(last.date)
+ $('rows').innerHTML=weeks.map(w=>`<tr><td>${date(w.date)}</td>${w.pct.map(v=>'<td>'+pct(v)+'</td>').join('')}<td>${w.cases}</td></tr>`).join('')
+ draw()
+}
+function draw(){
+ const weeks=historyForAccount(),plot=$('plot'),W=plot.clientWidth,H=plot.clientHeight
+ if(!W)return
+ const goal=+$('goal').value,low=Math.min(80,Math.floor(Math.min(...weeks.flatMap(w=>w.pct))/5)*5)
+ const x=j=>49+(W-78)*j/(weeks.length-1),y=v=>17+(H-55)*(100-v)/(100-low)
+ let svg=`<svg role="img" aria-label="Weekly coverage percentages. Exact values in the weekly breakdown." font-size="11" fill="#a0b0c7">`
+ for(let j=0;j<=4;j++){
+  const v=100-j*(100-low)/4
+  svg+=`<path stroke="#273547" d="M42 ${y(v)}H${W-18}"/><text x="1" y="${y(v)+4}">${pct(v)}</text>`
+ }
+ svg+=`<path stroke="#bac8d9" stroke-dasharray="5 5" d="M42 ${y(goal)}H${W-18}"/>`
+ weeks.forEach((w,j)=>svg+=`<text text-anchor="middle" x="${x(j)}" y="${H-10}">${date(w.date)}</text>`)
+ enabled.forEach((on,i)=>{
+  if(!on)return
+  svg+=`<polyline points="${weeks.map((w,j)=>x(j)+','+y(w.pct[i])).join(' ')}" stroke="${colors[i]}" fill="none" stroke-linejoin="round" stroke-width="2.6"/>`
+  weeks.forEach((w,j)=>svg+=`<circle cx="${x(j)}" cy="${y(w.pct[i])}" r="4" stroke="${colors[i]}" stroke-width="2" fill="#101a28"/>`)
+ })
+ plot.innerHTML=svg+'</svg><div id="tip" hidden></div>'
+ plot.onpointermove=plot.onclick=e=>{
+  const offset=e.clientX-plot.getBoundingClientRect().left
+  const j=Math.max(0,Math.min(weeks.length-1,Math.round((offset-49)*(weeks.length-1)/(W-78))))
+  const w=weeks[j],tip=$('tip')
+  tip.innerHTML='<b>'+date(w.date)+'</b>'+w.pct.map((p,i)=>enabled[i]?'<br>'+dot(i)+names[i]+' · '+pct(p):'').join('')
+  tip.hidden=false
+  tip.style.left=Math.min(W-tip.offsetWidth,Math.max(0,x(j)+(x(j)>W/2?-tip.offsetWidth-10:10)))+'px'
+ }
+ plot.onpointerleave=()=>$('tip').hidden=true
+ $('key').textContent=goal+'% goal'
+}
+$('legend').innerHTML=enabled.map((_,i)=>`<button aria-pressed="true">${dot(i)}${names[i].split(' ')[0]}</button>`).join('')+'<small id="key"></small>'
+document.querySelectorAll('.legend button').forEach((button,i)=>button.onclick=()=>{
+ if(enabled[i]&&enabled.filter(Boolean).length===1)return
+ enabled[i]=!enabled[i]
+ button.setAttribute('aria-pressed',String(enabled[i]))
+ draw()
+})
+$('csv').onclick=()=>{
+ const rows=[['week','reporting','devices','mfa','identities','feeding','sources','open_cases','goal_percent'],...historyForAccount().map(w=>[w.date,...w.counts.flat(),w.cases,$('goal').value])]
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\r\n')],{type:'text/csv'}))
+ link.download=$('account').value.replace(/[^a-z0-9]+/gi,'-')+'-coverage.csv'
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+$('pdf').onclick=()=>window.print()
+$('account').onchange=$('goal').onchange=render
+new ResizeObserver(draw).observe($('plot'))
+render()
+</script></html>

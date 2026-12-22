@@ -64,6 +64,8 @@ if __name__ == '__main__':
     DATA = read_data()
     if '--export' in sys.argv:
         (ROOT/'SignalBrief.html').write_text(page(DATA))
+        (ROOT/'docs').mkdir(exist_ok=True)
+        (ROOT/'docs'/'index.html').write_text(page(DATA))
     else:
         print('Open http://127.0.0.1:8765')
         ThreadingHTTPServer(('127.0.0.1',8765), Handler).serve_forever()
