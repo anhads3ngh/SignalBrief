@@ -1,0 +1,41 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>SignalBrief | Customer review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#162d42;font:16px/1.5 Arial,sans-serif}
+main,header div{max-width:1060px;margin:auto;padding:22px 4%}header{background:#122b40;color:white}
+header div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+strong{font-size:21px}em{color:#5cdbbd;font-style:normal}small,label{font-size:12px;letter-spacing:1px;font-weight:bold;text-transform:uppercase}
+select,button{padding:10px 16px;border:1px solid #cad5da;background:white;color:inherit;font:inherit;border-radius:6px;cursor:pointer}
+button{background:#11685f;color:white;border:0}section,article{border:1px solid #dbe2e7;background:white;padding:21px;border-radius:12px;margin:15px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}article{margin:0}h1,h2,p{margin:5px 0}h2{font-size:19px}h1{font-size:32px}
+b{font-size:32px}span,footer{font-size:14px;color:#486177}.track{height:7px;background:#edf1f5;margin:13px 0}.track div{height:100%;background:#108170}
+.warn{color:#a13c11}.ok{color:#07685b}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}td,th{padding:7px;border-bottom:1px solid #e0e6ea}td:first-child,th:first-child{text-align:left}
+#plan{border-left:5px solid #138171}footer{margin:12px 0} @media(max-width:700px){.grid{display:block}article{margin-bottom:10px}td,th{padding:3px;font-size:12px}}
+@media print{.controls{display:none}main,header div{padding:8px}header,body{background:white;color:#162d42}em{color:#11685f}section,article{padding:12px}body{font-size:14px}.grid{display:grid}section{break-inside:avoid}}
+</style>
+<header><div><strong><em>◩</em> SignalBrief</strong><small>Customer success &nbsp; / &nbsp; Simulated pilot</small></div></header>
+<main><div class="row controls"><select id="account" aria-label="Customer"></select><label>Coverage goal <select id="goal"><option>95</option><option>98</option><option>100</option></select> %</label><button onclick="window.print()">Print / Save PDF</button></div>
+<div id="report" aria-live="polite"></div>
+<footer>Fictional data · EDR counts devices reporting within 24 hours. MFA counts enrolled identities. SIEM counts expected log sources sending events within 24 hours. Coverage measures participation and cannot establish whether an incident occurred.</footer>
+</main><script>
+const data=/*DATA*/, account=document.querySelector('#account'), goal=document.querySelector('#goal')
+Object.keys(data).forEach(k=>account.add(new Option(k,k)))
+const labels=['EDR reporting','MFA enrolment','SIEM feeds'], units=['devices','identities','log sources']
+const actions=['Endpoint team · Reconcile silent devices with the active inventory and confirm check-ins.','Identity team · Review outstanding enrolments and follow up with account owners.','Logging team · Confirm which sources are expected to send events and check the last receipt time.']
+function render(){
+ const weeks=data[account.value], last=weeks.at(-1), first=weeks[0], target=Number(goal.value)
+ const gaps=last.counts.map(([k,n])=>Math.max(0,Math.ceil(n*target/100)-k))
+ const priorities=[0,1,2].filter(i=>gaps[i]).sort((a,b)=>last.pct[a]-last.pct[b])
+ const signed=x=>(x>0?'+':'')+x.toFixed(1)
+ const lead=priorities[0]
+ document.querySelector('#report').innerHTML=`
+ <section><small>Weekly health check &nbsp; / &nbsp; ${last.date}</small><h1 id="name"></h1>
+ <p>${3-priorities.length} of 3 measures meet the ${target}% goal. Open support cases moved from ${first.cases} to ${last.cases} over ${weeks.length} snapshots.</p></section>
+ <div class="grid">${labels.map((label,i)=>`<article><small>${label}</small><div><b>${last.pct[i].toFixed(1)}%</b></div><span>${last.counts[i].join(' of ')} ${units[i]}</span><div class="track"><div style="width:${last.pct[i]}%"></div></div><strong class="${gaps[i]?'warn':'ok'}" style="font-size:15px">${gaps[i]?gaps[i]+' more to goal':'Goal met'}</strong><br><span>${signed(last.pct[i]-first.pct[i])} pp since start</span></article>`).join('')}</div>
+ <section id="plan"><small>Follow-up &nbsp; / &nbsp; Next weekly review</small><h2>${priorities.length?'Start with '+labels[lead]:'Maintain coverage'}</h2>
+ ${priorities.map(i=>`<p>${actions[i]} Aim for ${last.counts[i][0]+gaps[i]} of ${last.counts[i][1]} ${units[i]}.</p>`).join('')||'Confirm inventory totals and review any changes in reporting next week.'}</section>
+ <section><h2>Weekly trend</h2><table><thead><tr><th>Week ending</th><th>EDR</th><th>MFA</th><th>SIEM</th><th>Cases</th></tr></thead><tbody>${weeks.map(w=>`<tr><td>${w.date}</td>${w.pct.map(x=>'<td>'+x.toFixed(1)+'%</td>').join('')}<td>${w.cases}</td></tr>`).join('')}</tbody></table><span>pp = percentage points. Follow-ups are ordered by distance below goal.</span></section>`
+ document.querySelector('#name').textContent=account.value
+}
+account.onchange=goal.onchange=render;render()
+</script></html>
